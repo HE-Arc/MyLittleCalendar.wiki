@@ -6,8 +6,13 @@ Django permet la génération de formulaire de manière facilité, mais les cham
 class EventCreateViewForm(forms.ModelForm):
     class Meta:
         model = Event
-        fields = ['name', 'description','fk_address', 'date_begin', 'date_end', 'categories', 'image']
-        widgets={'date_begin': forms.DateInput(attrs={'type':'date'}), 'date_end': forms.DateInput(attrs={'type':'date'})}
+        fields = [
+          'name', 'description','fk_address',
+          'date_begin', 'date_end',
+          'categories', 'image']
+        widgets={
+          'date_begin': forms.DateInput(attrs={'type':'date'}),
+          'date_end': forms.DateInput(attrs={'type':'date'})}
 ```
 
 # Recherche filtrée
@@ -18,9 +23,11 @@ Il est possible de créer une recherche filtrée assez facilement en utilisant u
 class EventFilter(django_filters.FilterSet):
     name = django_filters.CharFilter(lookup_expr='icontains')
     categories = django_filters.ModelMultipleChoiceFilter(
-        queryset=Category.objects.all(), widget=forms.CheckboxSelectMultiple)
+        queryset=Category.objects.all(),
+        widget=forms.CheckboxSelectMultiple)
     cantons = django_filters.ModelMultipleChoiceFilter(
-        name='fk_address__fk_canton', queryset=Canton.objects.all(), widget=forms.CheckboxSelectMultiple,label="Canton")
+        name='fk_address__fk_canton', queryset=Canton.objects.all(),
+        widget=forms.CheckboxSelectMultiple,label="Canton")
 
     class Meta:
         model = Event
