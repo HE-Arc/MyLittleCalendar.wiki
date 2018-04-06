@@ -15,25 +15,28 @@ class EventCreateViewForm(forms.ModelForm):
 Il est possible de créer une recherche filtrée assez facilement en utilisant un formulaire afin de créer les requêtes. Dans la _View_ créer une fonction `search`  prenant en paramètre la request et créer également une _View_ `EventFilter`.
 
 ```
+class EventFilter(django_filters.FilterSet):
+    name = django_filters.CharFilter(lookup_expr='icontains')
+    categories = django_filters.ModelMultipleChoiceFilter(
+        queryset=Category.objects.all(), widget=forms.CheckboxSelectMultiple)
+    cantons = django_filters.ModelMultipleChoiceFilter(
+        name='fk_address__fk_canton', queryset=Canton.objects.all(), widget=forms.CheckboxSelectMultiple,label="Canton")
+
+    class Meta:
+        model = Event
+        fields = ['date_begin', 'date_end']
+
 def search(request):
     event_list = Event.objects.all()
     event_filter = EventFilter(request.GET, queryset=event_list)
     return render(request, 'home/event_search.html', {'filter': event_filter})
-
-class EventFilter(django_filters.FilterSet):
-    name = django_filters.CharFilter(lookup_expr='icontains')
-    categories = django_filters.ModelMultipleChoiceFilter(queryset=Category.objects.all(), 
-    widget=forms.CheckboxSelectMultiple)
-    cantons = django_filters.ModelMultipleChoiceFilter(queryset=Canton.objects.all(), widget=forms.CheckboxSelectMultiple)
-    class Meta:
-        model = Event
-        fields = ['name', 'date_begin', 'date_end', 'categories', 'cantons']
-        widgets={
-            'date_begin': django_filters.DateFromToRangeFilter(attrs={'type':'date'}),
-            'date_end':django_filters.DateFromToRangeFilter(attrs={'type':'date'})}
 ```
 
 Créer un _template_ `event_search.html` et afficher le formulaire.
+
+Il est également à noter que dans le modèle Event le champ canton n'existe pas et qu'il se trouve dans le modèle Address. Pour cela il y a possibilité de naviguer depuis la vue dans les modèles de la manière suivante:
+
+```name='fk_address__fk_canton'```
 
 # Formulaire Bootstrap
 
